@@ -1,0 +1,59 @@
+/* Agencias y rutas. El mapa ocupa la altura disponible; el panel lista y compara rutas.
+   Los selectores .agencia-item, .agencia-detalle, .ruta-item y .seleccionada los crea js/mapa.js. */
+
+.mapa-app {
+    display: grid; grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+    height: calc(100vh - 11.5rem); height: calc(100dvh - 11.5rem); min-height: 34rem;
+    border: 1px solid var(--linea); border-radius: var(--r-m); overflow: hidden;
+    background: var(--superficie); box-shadow: var(--sombra-1);
+}
+.mapa-panel { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+              border-right: 1px solid var(--linea); }
+.panel-seccion { padding: 1.1rem 1.1rem 1.25rem; }
+.panel-seccion + .panel-seccion { border-top: 1px solid var(--linea); }
+.panel-seccion h2 { font-size: 1.0625rem; }
+.texto-ayuda { margin: .3rem 0 .85rem; font-size: .875rem; color: var(--tinta-3); }
+
+.mapa-panel input[type="search"] { min-height: 2.5rem; }
+
+.lista-agencias { display: grid; gap: .4rem; margin-top: .75rem; }
+.agencia-item, .ruta-item {
+    display: grid; gap: .15rem; width: 100%; padding: .7rem .8rem; text-align: left;
+    border: 1px solid var(--linea); border-radius: var(--r-s); background: var(--superficie); color: var(--tinta);
+    font: inherit; line-height: 1.35; cursor: pointer;
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.agencia-item:active, .ruta-item:active { transform: scale(.985); }
+@media (hover: hover) and (pointer: fine) {
+    .agencia-item:hover, .ruta-item:hover { border-color: var(--acento); background: var(--acento-suave); }
+}
+.agencia-item:focus-visible, .ruta-item:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.agencia-detalle { display: block; font-size: .8125rem; color: var(--tinta-3); }
+.ruta-item.seleccionada, .agencia-item.seleccionada { border-color: var(--acento); background: var(--acento-suave); box-shadow: 0 0 0 1px var(--acento); }
+.ruta-item strong { font-weight: 620; }
+
+.titulo-rutas { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.titulo-rutas .texto-ayuda { margin-bottom: 0; }
+.resultados-rutas { display: grid; gap: .4rem; margin-top: .85rem; }
+
+.pasos-ruta { margin: .85rem 0 0; padding-left: 1.25rem; display: grid; gap: .45rem; font-size: .875rem; color: var(--tinta-2); }
+.pasos-ruta:empty { display: none; }
+.pasos-ruta li::marker { color: var(--tinta-3); font-variant-numeric: tabular-nums; }
+
+.mapa { min-height: 0; height: 100%; z-index: 0; background: var(--superficie-2); }
+.nota-mapa { margin-top: .75rem; font-size: .875rem; color: var(--tinta-3); }
+
+/* Leaflet usa su propia hoja: se alinea con los tokens */
+.leaflet-container { font-family: var(--fuente); }
+.leaflet-popup-content-wrapper { border-radius: var(--r-s); box-shadow: var(--sombra-2); }
+.leaflet-popup-content { margin: .7rem .9rem; font-size: .875rem; line-height: 1.4; }
+@media (prefers-color-scheme: dark) {
+    .leaflet-tile-pane { filter: brightness(.78) contrast(1.05) saturate(.8); }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--superficie); color: var(--tinta); }
+}
+
+@media (max-width: 960px) {
+    .mapa-app { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+    .mapa { order: -1; height: 52dvh; min-height: 18rem; }
+    .mapa-panel { border-right: 0; border-top: 1px solid var(--linea); max-height: none; overflow: visible; }
+}

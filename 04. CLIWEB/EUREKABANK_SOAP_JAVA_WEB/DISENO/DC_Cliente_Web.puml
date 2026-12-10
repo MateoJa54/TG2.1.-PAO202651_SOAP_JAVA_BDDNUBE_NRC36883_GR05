@@ -1,0 +1,340 @@
+@startuml DC_Cliente_Web
+' Cliente web JSP + Servlets de EUREKABANK (CLIWEB).
+' Fuente: CONTRATO_CONGELADO_EUREKABANK.md (sec. 3, 4, 13) y consola ya terminada
+' (04. CLICON/EUREKABANK_SOAP_JAVA_CON). Nombres de clase y metodos verificados en la consola.
+
+title EUREKABANK - Cliente web JSP + Servlets (CLIWEB) - Diagrama de clases
+
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+hide empty members
+
+package "Paginas JSP (src/main/webapp)" as jsp {
+  class "login.jsp" as login_jsp <<JSP>>
+  class "cuentas.jsp" as cuentas_jsp <<JSP>>
+  class "movimientos.jsp" as movimientos_jsp <<JSP>>
+  class "operacion.jsp" as operacion_jsp <<JSP>>
+  class "costos.jsp" as costos_jsp <<JSP>>
+}
+
+package "API externa (Jakarta Servlet)" as api {
+  interface Filter {
+    +init(config: FilterConfig): void
+    +doFilter(request: ServletRequest, response: ServletResponse, chain: FilterChain): void
+    +destroy(): void
+  }
+  class HttpServlet <<abstract>> {
+    #doGet(req: HttpServletRequest, resp: HttpServletResponse): void
+    #doPost(req: HttpServletRequest, resp: HttpServletResponse): void
+  }
+}
+
+package "ec.edu.monster.web.web" as web {
+  class LoginServlet <<Servlet>> {
+    -controlador: ControladorAutenticacion
+    +doGet(req: HttpServletRequest, resp: HttpServletResponse): void
+    +doPost(req: HttpServletRequest, resp: HttpServletResponse): void
+  }
+  class LogoutServlet <<Servlet>> {
+    -controlador: ControladorAutenticacion
+    +doGet(req: HttpServletRequest, resp: HttpServletResponse): void
+    +doPost(req: HttpServletRequest, resp: HttpServletResponse): void
+  }
+  class CuentasServlet <<Servlet>> {
+    -controlador: ControladorCuentas
+    +doGet(req: HttpServletRequest, resp: HttpServletResponse): void
+    +doPost(req: HttpServletRequest, resp: HttpServletResponse): void
+  }
+  class MovimientosServlet <<Servlet>> {
+    -controlador: ControladorMovimientos
+    +doGet(req: HttpServletRequest, resp: HttpServletResponse): void
+    +doPost(req: HttpServletRequest, resp: HttpServletResponse): void
+  }
+  class OperacionesServlet <<Servlet>> {
+    -controlador: ControladorMovimientos
+    +doGet(req: HttpServletRequest, resp: HttpServletResponse): void
+    +doPost(req: HttpServletRequest, resp: HttpServletResponse): void
+  }
+  class CostosServlet <<Servlet>> {
+    -controlador: ControladorCostos
+    +doGet(req: HttpServletRequest, resp: HttpServletResponse): void
+    +doPost(req: HttpServletRequest, resp: HttpServletResponse): void
+  }
+  class FiltroSesion <<Filter>> {
+    +init(config: FilterConfig): void
+    +doFilter(request: ServletRequest, response: ServletResponse, chain: FilterChain): void
+    +destroy(): void
+  }
+}
+
+package "ec.edu.monster.web.controlador" as controlador {
+  abstract class ControladorProtegido {
+    {static} +CODIGO_TOKEN_INVALIDO: String = "AUTH-003"
+    {static} +MENSAJE_TOKEN_INVALIDO: String
+    {static} +CODIGO_TOKEN_EXPIRADO: String = "AUTH-004"
+    {static} +MENSAJE_TOKEN_EXPIRADO: String
+    #cliente: IClienteEUREKABANK
+    #sesion: SesionUsuario
+    #ControladorProtegido(cliente: IClienteEUREKABANK, sesion: SesionUsuario)
+    +haySesionActiva(): boolean
+    +obtenerToken(): String
+    #exigirSesion(respuesta: RespuestaBase): RespuestaBase
+    #revisarSesion(respuesta: RespuestaBase): RespuestaBase
+  }
+  class ControladorAutenticacion {
+    -cliente: IClienteEUREKABANK
+    -sesion: SesionUsuario
+    +ControladorAutenticacion(cliente: IClienteEUREKABANK, sesion: SesionUsuario)
+    +autenticar(usuario: String, clave: String): RespuestaAutenticacion
+    +cerrarSesion(): RespuestaBase
+    +haySesionActiva(): boolean
+    +obtenerSesion(): SesionUsuario
+  }
+  class ControladorCuentas {
+    +ControladorCuentas(cliente: IClienteEUREKABANK, sesion: SesionUsuario)
+    +listarCuentas(cedula: String): RespuestaCuentas
+    +consultarCuenta(cuenta: String): RespuestaCuenta
+  }
+  class ControladorMovimientos {
+    +ControladorMovimientos(cliente: IClienteEUREKABANK, sesion: SesionUsuario)
+    +consultarMovimientos(cuenta: String): RespuestaMovimientos
+    +depositar(cuenta: String, monto: BigDecimal): RespuestaMovimiento
+    +retirar(cuenta: String, monto: BigDecimal): RespuestaMovimiento
+    +transferir(cuentaOrigen: String, cuentaDestino: String, monto: BigDecimal): RespuestaTransferencia
+  }
+  class ControladorCostos {
+    +ControladorCostos(cliente: IClienteEUREKABANK, sesion: SesionUsuario)
+    +consultarCostos(cuenta: String): RespuestaCostos
+  }
+}
+
+package "ec.edu.monster.web.cliente" as cliente {
+  interface IClienteEUREKABANK {
+    +autenticar(usuario: String, clave: String): RespuestaAutenticacion
+    +cerrarSesion(token: String): RespuestaBase
+    +listarCuentasPorCliente(cedula: String, token: String): RespuestaCuentas
+    +consultarCuenta(cuenta: String, token: String): RespuestaCuenta
+    +consultarMovimientos(cuenta: String, token: String): RespuestaMovimientos
+    +realizarDeposito(cuenta: String, monto: BigDecimal, token: String): RespuestaMovimiento
+    +realizarRetiro(cuenta: String, monto: BigDecimal, token: String): RespuestaMovimiento
+    +realizarTransferencia(cuentaOrigen: String, cuentaDestino: String, monto: BigDecimal, token: String): RespuestaTransferencia
+    +consultarCostosMantenimiento(cuenta: String, token: String): RespuestaCostos
+  }
+  class ClienteWSEUREKABANK {
+    {static} +URL_POR_DEFECTO: String
+    -url: String
+    -puerto: WS_EUREKABANK
+    +ClienteWSEUREKABANK(url: String)
+    +ClienteWSEUREKABANK(url: String, esperaConexionMs: int, esperaRespuestaMs: int)
+    +getUrl(): String
+    .. implementa las 9 operaciones de IClienteEUREKABANK ..
+  }
+}
+
+package "ec.edu.monster.web.ws" as ws {
+  interface WS_EUREKABANK <<WebService>> {
+    +autenticar(usuario: String, clave: String): RespuestaAutenticacion
+    +cerrarSesion(token: String): RespuestaBase
+    +listarCuentasPorCliente(cedula: String, token: String): RespuestaCuentas
+    +consultarCuenta(cuenta: String, token: String): RespuestaCuenta
+    +consultarMovimientos(cuenta: String, token: String): RespuestaMovimientos
+    +realizarDeposito(cuenta: String, monto: BigDecimal, token: String): RespuestaMovimiento
+    +realizarRetiro(cuenta: String, monto: BigDecimal, token: String): RespuestaMovimiento
+    +realizarTransferencia(cuentaOrigen: String, cuentaDestino: String, monto: BigDecimal, token: String): RespuestaTransferencia
+    +consultarCostosMantenimiento(cuenta: String, token: String): RespuestaCostos
+  }
+}
+
+package "ec.edu.monster.web.modelo" as modelo {
+  class RespuestaBase {
+    -estado: String
+    -codigo: String
+    -mensaje: String
+    +RespuestaBase()
+    +RespuestaBase(estado: String, codigo: String, mensaje: String)
+  }
+  class RespuestaAutenticacion {
+    -token: String
+    -empleado: String
+    -nombreEmpleado: String
+    -expiracion: String
+    -rol: String
+  }
+  class RespuestaCuentas {
+    -cedula: String
+    -nombreCliente: String
+    -cuentas: List<CuentaDTO>
+  }
+  class RespuestaCuenta {
+    -cuenta: CuentaDTO
+  }
+  class RespuestaMovimientos {
+    -cuenta: String
+    -movimientos: List<MovimientoDTO>
+  }
+  class RespuestaMovimiento {
+    -movimiento: MovimientoDTO
+    -saldoNuevo: BigDecimal
+    -costoAplicado: BigDecimal
+    -itfAplicado: BigDecimal
+  }
+  class RespuestaTransferencia {
+    -numeroOrigen: Integer
+    -numeroDestino: Integer
+    -saldoOrigen: BigDecimal
+    -saldoDestino: BigDecimal
+    -itfAplicado: BigDecimal
+  }
+  class RespuestaCostos {
+    -saldoActual: BigDecimal
+    -costoMantenimiento: BigDecimal
+    -costoMovimiento: BigDecimal
+    -interesProyectado: BigDecimal
+    -limiteMantenimiento: BigDecimal
+    -operacionesSinCosto: Integer
+  }
+  class CuentaDTO {
+    -codigo: String
+    -moneda: String
+    -descripcionMoneda: String
+    -saldo: BigDecimal
+    -estado: String
+    -codigoCliente: String
+    -nombreCliente: String
+    -codigoSucursal: String
+    -fechaCreacion: String
+    -clave: String
+    -operacionesRealizadas: Integer
+  }
+  class MovimientoDTO {
+    -numero: Integer
+    -fecha: String
+    -tipoCodigo: String
+    -tipoDescripcion: String
+    -tipoAccion: String
+    -importe: BigDecimal
+    -referencia: String
+    -empleado: String
+  }
+  class SesionUsuario {
+    -token: String
+    -empleado: String
+    -nombreEmpleado: String
+    -expiracion: String
+    -rol: String
+    +SesionUsuario()
+    +SesionUsuario(token: String, empleado: String, nombreEmpleado: String, expiracion: String, rol: String)
+  }
+}
+
+package "ec.edu.monster.web.util" as util {
+  class ExcepcionServicio {
+    {static} +CODIGO: String = "SER-001"
+    {static} +MENSAJE: String
+    +ExcepcionServicio(detalle: String, causa: Throwable)
+    +getCodigo(): String
+    +getDetalle(): String
+  }
+  class Formato <<utility>> {
+    {static} +ESCALA: int = 2
+    {static} +monto(valor: BigDecimal): String
+    {static} +entero(valor: Integer): String
+    {static} +texto(valor: String): String
+    {static} +resultado(codigo: String, mensaje: String): String
+  }
+  class HashClave <<utility>> {
+    {static} +LONGITUD_HASH: int = 64
+    {static} +sha256(texto: String): String
+    {static} +esHashSha256(texto: String): boolean
+    {static} +aHexadecimal(bytes: byte[]): String
+  }
+}
+
+' ---- Herencia y realizacion ----
+HttpServlet <|-- LoginServlet
+HttpServlet <|-- LogoutServlet
+HttpServlet <|-- CuentasServlet
+HttpServlet <|-- MovimientosServlet
+HttpServlet <|-- OperacionesServlet
+HttpServlet <|-- CostosServlet
+FiltroSesion ..|> Filter
+
+ControladorProtegido <|-- ControladorCuentas
+ControladorProtegido <|-- ControladorMovimientos
+ControladorProtegido <|-- ControladorCostos
+
+IClienteEUREKABANK <|.. ClienteWSEUREKABANK
+
+RespuestaAutenticacion --|> RespuestaBase
+RespuestaCuentas --|> RespuestaBase
+RespuestaCuenta --|> RespuestaBase
+RespuestaMovimientos --|> RespuestaBase
+RespuestaMovimiento --|> RespuestaBase
+RespuestaTransferencia --|> RespuestaBase
+RespuestaCostos --|> RespuestaBase
+
+' ---- Capa web -> JSP (forward) ----
+LoginServlet ..> login_jsp : forward (sin sesion)
+LoginServlet ..> cuentas_jsp : redirect (tras login)
+FiltroSesion ..> login_jsp : redirige al login
+CuentasServlet ..> cuentas_jsp : forward
+MovimientosServlet ..> movimientos_jsp : forward
+OperacionesServlet ..> operacion_jsp : forward
+CostosServlet ..> costos_jsp : forward
+
+' ---- Capa web -> controladores (sin logica de negocio) ----
+LoginServlet --> ControladorAutenticacion : controlador
+LogoutServlet --> ControladorAutenticacion : controlador
+CuentasServlet --> ControladorCuentas : controlador
+MovimientosServlet --> ControladorMovimientos : controlador
+OperacionesServlet --> ControladorMovimientos : controlador (deposito, retiro, transferencia)
+CostosServlet --> ControladorCostos : controlador
+
+' ---- Controladores -> cliente SOAP ----
+ControladorProtegido --> "1" IClienteEUREKABANK : cliente
+ControladorProtegido --> "1" SesionUsuario : sesion
+ControladorAutenticacion --> "1" IClienteEUREKABANK : cliente
+ControladorAutenticacion --> "1" SesionUsuario : sesion
+ControladorAutenticacion ..> HashClave : sha256(clave)
+
+' ---- Cliente -> ws (unico que habla SOAP) ----
+ClienteWSEUREKABANK --> "1" WS_EUREKABANK : puerto (JAX-WS)
+ClienteWSEUREKABANK ..> ExcepcionServicio : lanza si falla SOAP
+
+' ---- Modelo: agregaciones de entidades ----
+RespuestaCuenta --> "1" CuentaDTO : cuenta
+RespuestaCuentas --> "*" CuentaDTO : cuentas
+RespuestaMovimientos --> "*" MovimientoDTO : movimientos
+RespuestaMovimiento --> "1" MovimientoDTO : movimiento
+
+note as N_Sesion
+  Token y datos de sesion viven en HttpSession (atributo token),
+  no en el servidor de EUREKABANK. La sesion se representa con
+  SesionUsuario (POJO). Operaciones 3 a 9 llevan el token como
+  ultimo parametro (contrato sec. 4).
+end note
+
+note as N_Modelo
+  Los modelos son POJOs: solo atributos, constructores,
+  getters y setters (getters/setters omitidos para legibilidad).
+  Importes en BigDecimal (escala 2, HALF_UP); codigos en String.
+end note
+
+note as N_Capas
+  Flujo: JSP -> Servlet -> Controlador -> IClienteEUREKABANK
+  -> ClienteWSEUREKABANK -> WS_EUREKABANK (SOAP).
+  Ningun servlet ni JSP llama directamente al ws.
+end note
+
+N_Sesion .. FiltroSesion
+N_Modelo .. SesionUsuario
+N_Capas .. ControladorProtegido
+
+note as N_v21
+  v2.1: IClienteEUREKABANK.listarCuentas(token) : RespuestaCuentas.
+  CuentasDisponiblesServlet lo incluye en cuentas, movimientos,
+  operacion, costos, conversion y pago-qr. menu.jsp ya no existe.
+end note
+@enduml

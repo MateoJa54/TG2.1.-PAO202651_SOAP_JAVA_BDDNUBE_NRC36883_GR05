@@ -1,0 +1,355 @@
+@startuml DC_Cliente_Escritorio
+' Diagrama de clases del cliente de escritorio Swing de EURECABANK (WSEUREKABANK v1.0)
+' Copia de la consola (04. CLICON) en modelo, controlador, cliente, ws y util.
+' Solo la capa vista es nueva. Getters y setters de modelo omitidos por brevedad.
+
+title Cliente de escritorio EURECABANK - Diagrama de clases
+
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+package "javax.swing (externo)" {
+  class JFrame
+  class JPanel
+  class SwingWorker<T, V>
+}
+
+package "java.awt (externo)" {
+  class Color
+}
+
+package "ec.edu.monster.escritorio" {
+
+  package vista {
+    class VentanaPrincipal {
+      - panelLogin : PanelLogin
+      - panelCuentas : PanelCuentas
+      - panelMovimientos : PanelMovimientos
+      - panelOperacion : PanelOperacion
+      - panelCostos : PanelCostos
+      + VentanaPrincipal()
+    }
+
+    class PanelLogin {
+      - controlador : ControladorAutenticacion
+      + autenticar() : void
+    }
+
+    class PanelCuentas {
+      - controlador : ControladorCuentas
+      + listarCuentas() : void
+      + consultarCuenta() : void
+    }
+
+    class PanelMovimientos {
+      - controlador : ControladorMovimientos
+      + consultarMovimientos() : void
+    }
+
+    class PanelOperacion {
+      - modo : String
+      - controlador : ControladorMovimientos
+      + ejecutar() : void
+    }
+
+    class PanelCostos {
+      - controlador : ControladorCostos
+      + consultarCostos() : void
+    }
+
+    class Tema {
+      + {static} FONDO : Color
+      + {static} TEXTO : Color
+      + {static} ACENTO : Color
+      + {static} ERROR : Color
+    }
+
+    class TareaAsincrona<T> {
+      - worker : SwingWorker<T, Void>
+      + ejecutar() : void
+      + cancelar() : void
+    }
+  }
+
+  package controlador {
+    class ControladorAutenticacion {
+      - cliente : IClienteEUREKABANK
+      - sesion : SesionUsuario
+      + autenticar(usuario : String, clave : String) : RespuestaAutenticacion
+      + cerrarSesion() : RespuestaBase
+      + haySesionActiva() : boolean
+      + obtenerSesion() : SesionUsuario
+    }
+
+    abstract class ControladorProtegido {
+      + {static} CODIGO_TOKEN_INVALIDO : String = "AUTH-003"
+      + {static} MENSAJE_TOKEN_INVALIDO : String
+      + {static} CODIGO_TOKEN_EXPIRADO : String = "AUTH-004"
+      + {static} MENSAJE_TOKEN_EXPIRADO : String
+      # cliente : IClienteEUREKABANK
+      # sesion : SesionUsuario
+      + haySesionActiva() : boolean
+      + obtenerToken() : String
+      # <R extends RespuestaBase> R exigirSesion(R respuesta)
+      # <R extends RespuestaBase> R revisarSesion(R respuesta)
+    }
+
+    class ControladorCuentas {
+      + listarCuentas(cedula : String) : RespuestaCuentas
+      + consultarCuenta(cuenta : String) : RespuestaCuenta
+    }
+
+    class ControladorMovimientos {
+      + consultarMovimientos(cuenta : String) : RespuestaMovimientos
+      + depositar(cuenta : String, monto : BigDecimal) : RespuestaMovimiento
+      + retirar(cuenta : String, monto : BigDecimal) : RespuestaMovimiento
+      + transferir(cuentaOrigen : String, cuentaDestino : String, monto : BigDecimal) : RespuestaTransferencia
+    }
+
+    class ControladorCostos {
+      + consultarCostos(cuenta : String) : RespuestaCostos
+    }
+  }
+
+  package cliente {
+    interface IClienteEUREKABANK {
+      + autenticar(usuario : String, clave : String) : RespuestaAutenticacion
+      + cerrarSesion(token : String) : RespuestaBase
+      + listarCuentasPorCliente(cedula : String, token : String) : RespuestaCuentas
+      + consultarCuenta(cuenta : String, token : String) : RespuestaCuenta
+      + consultarMovimientos(cuenta : String, token : String) : RespuestaMovimientos
+      + realizarDeposito(cuenta : String, monto : BigDecimal, token : String) : RespuestaMovimiento
+      + realizarRetiro(cuenta : String, monto : BigDecimal, token : String) : RespuestaMovimiento
+      + realizarTransferencia(cuentaOrigen : String, cuentaDestino : String, monto : BigDecimal, token : String) : RespuestaTransferencia
+      + consultarCostosMantenimiento(cuenta : String, token : String) : RespuestaCostos
+    }
+
+    class ClienteWSEUREKABANK {
+      - url : String
+      - puerto : WS_EUREKABANK
+      + ClienteWSEUREKABANK(url : String)
+      + ClienteWSEUREKABANK(url : String, esperaConexionMs : int, esperaRespuestaMs : int)
+      + getUrl() : String
+    }
+  }
+
+  package ws {
+    interface WS_EUREKABANK {
+      + autenticar(usuario : String, clave : String) : RespuestaAutenticacion
+      + cerrarSesion(token : String) : RespuestaBase
+      + listarCuentasPorCliente(cedula : String, token : String) : RespuestaCuentas
+      + consultarCuenta(cuenta : String, token : String) : RespuestaCuenta
+      + consultarMovimientos(cuenta : String, token : String) : RespuestaMovimientos
+      + realizarDeposito(cuenta : String, monto : BigDecimal, token : String) : RespuestaMovimiento
+      + realizarRetiro(cuenta : String, monto : BigDecimal, token : String) : RespuestaMovimiento
+      + realizarTransferencia(cuentaOrigen : String, cuentaDestino : String, monto : BigDecimal, token : String) : RespuestaTransferencia
+      + consultarCostosMantenimiento(cuenta : String, token : String) : RespuestaCostos
+    }
+  }
+
+  package modelo {
+    class RespuestaBase {
+      - estado : String
+      - codigo : String
+      - mensaje : String
+    }
+
+    class RespuestaAutenticacion {
+      - token : String
+      - empleado : String
+      - nombreEmpleado : String
+      - expiracion : String
+      - rol : String
+    }
+
+    class RespuestaCuentas {
+      - cedula : String
+      - nombreCliente : String
+      - cuentas : List<CuentaDTO>
+    }
+
+    class RespuestaCuenta {
+      - cuenta : CuentaDTO
+    }
+
+    class RespuestaMovimientos {
+      - cuenta : String
+      - movimientos : List<MovimientoDTO>
+    }
+
+    class RespuestaMovimiento {
+      - movimiento : MovimientoDTO
+      - saldoNuevo : BigDecimal
+      - costoAplicado : BigDecimal
+      - itfAplicado : BigDecimal
+    }
+
+    class RespuestaTransferencia {
+      - numeroOrigen : Integer
+      - numeroDestino : Integer
+      - saldoOrigen : BigDecimal
+      - saldoDestino : BigDecimal
+      - itfAplicado : BigDecimal
+    }
+
+    class RespuestaCostos {
+      - saldoActual : BigDecimal
+      - costoMantenimiento : BigDecimal
+      - costoMovimiento : BigDecimal
+      - interesProyectado : BigDecimal
+      - limiteMantenimiento : BigDecimal
+      - operacionesSinCosto : Integer
+    }
+
+    class CuentaDTO {
+      - codigo : String
+      - moneda : String
+      - descripcionMoneda : String
+      - saldo : BigDecimal
+      - estado : String
+      - codigoCliente : String
+      - nombreCliente : String
+      - codigoSucursal : String
+      - fechaCreacion : String
+      - clave : String
+      - operacionesRealizadas : Integer
+    }
+
+    class MovimientoDTO {
+      - numero : Integer
+      - fecha : String
+      - tipoCodigo : String
+      - tipoDescripcion : String
+      - tipoAccion : String
+      - importe : BigDecimal
+      - referencia : String
+      - empleado : String
+    }
+
+    class SesionUsuario {
+      - token : String
+      - empleado : String
+      - nombreEmpleado : String
+      - expiracion : String
+      - rol : String
+      + estaVigente() : boolean
+      + limpiar() : void
+    }
+  }
+
+  package util {
+    class ExcepcionServicio {
+      + {static} CODIGO : String = "SER-001"
+      + {static} MENSAJE : String
+      - detalle : String
+      + getCodigo() : String
+      + getDetalle() : String
+    }
+
+    class Formato {
+      + {static} ESCALA : int = 2
+      + {static} monto(valor : BigDecimal) : String
+      + {static} entero(valor : Integer) : String
+      + {static} texto(valor : String) : String
+      + {static} resultado(codigo : String, mensaje : String) : String
+    }
+
+    class HashClave {
+      + {static} LONGITUD_HASH : int = 64
+      + {static} sha256(texto : String) : String
+      + {static} esHashSha256(texto : String) : boolean
+    }
+  }
+}
+
+' ---------- Herencia ----------
+JFrame <|-- VentanaPrincipal
+JPanel <|-- PanelLogin
+JPanel <|-- PanelCuentas
+JPanel <|-- PanelMovimientos
+JPanel <|-- PanelOperacion
+JPanel <|-- PanelCostos
+
+ControladorProtegido <|-- ControladorCuentas
+ControladorProtegido <|-- ControladorMovimientos
+ControladorProtegido <|-- ControladorCostos
+
+RespuestaBase <|-- RespuestaAutenticacion
+RespuestaBase <|-- RespuestaCuentas
+RespuestaBase <|-- RespuestaCuenta
+RespuestaBase <|-- RespuestaMovimientos
+RespuestaBase <|-- RespuestaMovimiento
+RespuestaBase <|-- RespuestaTransferencia
+RespuestaBase <|-- RespuestaCostos
+
+IClienteEUREKABANK <|.. ClienteWSEUREKABANK
+
+' ---------- Composicion de la ventana ----------
+VentanaPrincipal *-- PanelLogin
+VentanaPrincipal *-- PanelCuentas
+VentanaPrincipal *-- PanelMovimientos
+VentanaPrincipal *-- PanelOperacion
+VentanaPrincipal *-- PanelCostos
+
+' ---------- Vistas -> controladores ----------
+PanelLogin --> ControladorAutenticacion : usa
+PanelCuentas --> ControladorCuentas : usa
+PanelMovimientos --> ControladorMovimientos : usa
+PanelOperacion --> ControladorMovimientos : usa
+PanelCostos --> ControladorCostos : usa
+
+' ---------- Vistas: apoyo visual y asincronia ----------
+PanelLogin ..> TareaAsincrona : ejecuta en segundo plano
+PanelCuentas ..> TareaAsincrona : ejecuta en segundo plano
+PanelMovimientos ..> TareaAsincrona : ejecuta en segundo plano
+PanelOperacion ..> TareaAsincrona : ejecuta en segundo plano
+PanelCostos ..> TareaAsincrona : ejecuta en segundo plano
+VentanaPrincipal ..> Tema : aplica
+PanelOperacion ..> Formato : formatea importes
+PanelMovimientos ..> Formato : formatea importes
+PanelCuentas ..> Formato : formatea importes
+TareaAsincrona ..> SwingWorker : envuelve
+
+' ---------- Controladores -> cliente (solo SOAP via cliente) ----------
+ControladorAutenticacion --> "1" IClienteEUREKABANK : cliente
+ControladorProtegido --> "1" IClienteEUREKABANK : cliente
+ControladorProtegido --> "1" SesionUsuario : sesion
+ControladorAutenticacion --> "1" SesionUsuario : sesion
+ControladorAutenticacion ..> HashClave : hash SHA-256
+
+' ---------- Cliente -> ws (unico que habla SOAP) ----------
+ClienteWSEUREKABANK --> "1" WS_EUREKABANK : puerto
+ClienteWSEUREKABANK ..> ExcepcionServicio : lanza si falla el servicio
+
+' ---------- ws -> modelo ----------
+WS_EUREKABANK ..> RespuestaAutenticacion
+WS_EUREKABANK ..> RespuestaBase
+WS_EUREKABANK ..> RespuestaCuentas
+WS_EUREKABANK ..> RespuestaCuenta
+WS_EUREKABANK ..> RespuestaMovimientos
+WS_EUREKABANK ..> RespuestaMovimiento
+WS_EUREKABANK ..> RespuestaTransferencia
+WS_EUREKABANK ..> RespuestaCostos
+
+' ---------- Modelo: composicion de entidades ----------
+RespuestaCuenta --> "1" CuentaDTO : cuenta
+RespuestaCuentas --> "*" CuentaDTO : cuentas
+RespuestaMovimientos --> "*" MovimientoDTO : movimientos
+RespuestaMovimiento --> "1" MovimientoDTO : movimiento
+
+note as NotaModelos
+  Modelos: solo atributos, constructores, getters y setters.
+  Los getters y setters de los modelos se omiten en el diagrama.
+  SesionUsuario conserva estaVigente() y limpiar() de la consola
+  (no cumple la regla de POJO sin logica).
+end note
+SesionUsuario .. NotaModelos
+
+note as NotaCapas
+  Vista (Swing) -> controladores -> IClienteEUREKABANK
+  -> ClienteWSEUREKABANK -> WS_EUREKABANK (SOAP)
+end note
+
+@enduml

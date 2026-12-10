@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+   version="6.0">
+    <display-name>EUREKABANK_SOAP_JAVA_WEB - Cliente web del banco EURECABANK</display-name>
+
+    <!-- Direccion del servicio SOAP al que llama el cliente web. Es el unico
+         lugar donde se cambia. Tambien se puede sobrescribir con la variable
+         de entorno WS_URL o la propiedad -Dws.url (ver ConfiguracionWeb). -->
+    <context-param>
+        <param-name>ws.url</param-name>
+        <param-value>http://localhost:8080/EUREKABANK_SOAP_JAVA/WSEUREKABANK</param-value>
+    </context-param>
+
+    <!-- Crea una sola vez el cliente SOAP que usan todos los servlets. -->
+    <!-- Base del servicio de rutas OSRM usado por el mapa de agencias. -->
+    <context-param>
+        <param-name>osrm.url</param-name>
+        <param-value>https://router.project-osrm.org/route/v1/driving/</param-value>
+    </context-param>
+
+    <listener>
+        <listener-class>ec.edu.monster.web.ConfiguracionWeb</listener-class>
+    </listener>
+
+    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/login</url-pattern>
+    </servlet-mapping>
+
+    <!-- Cierre de sesion: avisa al servidor, invalida la sesion y vuelve
+         al login. -->
+    <servlet>
+        <servlet-name>LogoutServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LogoutServlet</servlet-name>
+        <url-pattern>/logout</url-pattern>
+    </servlet-mapping>
+
+    <!-- Listado de cuentas del cliente. -->
+    <servlet>
+        <servlet-name>CuentasServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.CuentasServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CuentasServlet</servlet-name>
+        <url-pattern>/cuentas</url-pattern>
+    </servlet-mapping>
+
+    <!-- Fragmento con las cuentas del banco; las paginas lo incluyen. -->
+    <servlet>
+        <servlet-name>CuentasDisponiblesServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.CuentasDisponiblesServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CuentasDisponiblesServlet</servlet-name>
+        <url-pattern>/cuentas-disponibles</url-pattern>
+    </servlet-mapping>
+
+    <!-- Movimientos de una cuenta. -->
+    <servlet>
+        <servlet-name>MovimientosServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.MovimientosServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MovimientosServlet</servlet-name>
+        <url-pattern>/movimientos</url-pattern>
+    </servlet-mapping>
+
+    <!-- Deposito, retiro y transferencia. -->
+    <servlet>
+        <servlet-name>OperacionesServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.OperacionesServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>OperacionesServlet</servlet-name>
+        <url-pattern>/operacion</url-pattern>
+    </servlet-mapping>
+
+    <!-- Costos de mantenimiento de una cuenta. -->
+    <servlet>
+        <servlet-name>CostosServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.CostosServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CostosServlet</servlet-name>
+        <url-pattern>/costos</url-pattern>
+    </servlet-mapping>
+
+    <!-- Mashup de conversion monetaria: tasas de Frankfurter (ver ConversionServlet). -->
+    <servlet>
+        <servlet-name>ConversionServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.ConversionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ConversionServlet</servlet-name>
+        <url-pattern>/conversion</url-pattern>
+    </servlet-mapping>
+
+    <!-- Mashup de pagos QR: identifica el comercio y paga con idempotencia. -->
+    <servlet>
+        <servlet-name>PagoQrServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.PagoQrServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PagoQrServlet</servlet-name>
+        <url-pattern>/pago-qr</url-pattern>
+    </servlet-mapping>
+
+    <!-- Mashup de agencias: pagina del mapa y endpoint JSON con las agencias. -->
+    <servlet>
+        <servlet-name>AgenciaServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.AgenciaServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AgenciaServlet</servlet-name>
+        <url-pattern>/agencias</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AgenciaDatosServlet</servlet-name>
+        <servlet-class>ec.edu.monster.web.AgenciaDatosServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AgenciaDatosServlet</servlet-name>
+        <url-pattern>/agencias/datos</url-pattern>
+    </servlet-mapping>
+
+    <!-- Protege las paginas: si la sesion no tiene token, la peticion vuelve
+         al login. El login y los recursos estaticos quedan fuera del filtro
+         para que la redireccion no se repita. -->
+    <filter>
+        <filter-name>FiltroSesion</filter-name>
+        <filter-class>ec.edu.monster.web.FiltroSesion</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>FiltroSesion</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <welcome-file-list>
+        <welcome-file>login.jsp</welcome-file>
+    </welcome-file-list>
+</web-app>

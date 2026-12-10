@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Descriptor de implementacion del servicio web SOAP (JAX-WS).
+  El WSServlet de Payara necesita este fichero para publicar el endpoint:
+  dice que clase implementa el servicio y en que ruta se publica.
+
+  implementation -> ec.edu.monster.controladores.ws.WSEUREKABANKImpl
+  url-pattern   -> /WSEUREKABANK (el mismo patron del web.xml)
+  binding       -> SOAP 1.1 sobre HTTP (document/literal/wrapped)
+-->
+<endpoints xmlns="http://java.sun.com/xml/ns/jax-ws/ri/runtime" version="2.0">
+    <endpoint name="WSEUREKABANK"
+              url-pattern="/WSEUREKABANK"
+              implementation="ec.edu.monster.controladores.ws.WSEUREKABANKImpl"
+              binding="##SOAP11_HTTP"/>
+</endpoints>

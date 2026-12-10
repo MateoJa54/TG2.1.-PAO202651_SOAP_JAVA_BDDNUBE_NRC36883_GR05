@@ -1,0 +1,5 @@
+# Copia este archivo como eurekabank-nube.properties y completa los tres valores.
+# La copia no se sube a git. Pide los datos al responsable del grupo.
+eurekabank.db.url=jdbc:mysql://ENDPOINT_DE_RDS:3306/eurekabank?sslMode=REQUIRED&serverTimezone=America/Guayaquil
+eurekabank.db.usuario=eurekabank_app
+eurekabank.db.clave=CLAVE_DEL_USUARIO_EN_RDS

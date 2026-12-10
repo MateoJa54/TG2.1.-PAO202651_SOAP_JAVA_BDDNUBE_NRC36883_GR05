@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+   version="6.0">
+    <display-name>EUREKABANK_SOAP_JAVA - Servidor SOAP del banco EURECABANK</display-name>
+
+    <!-- Publicacion del servicio web SOAP.
+         WSServletContextListener localiza la clase @WebService del WAR y
+         prepara el delegado; WSServlet publica el endpoint en el patron de
+         URL de abajo, que es el del contrato congelado:
+         http://localhost:8080/EUREKABANK_SOAP_JAVA/WSEUREKABANK -->
+    <listener>
+        <listener-class>com.sun.xml.ws.transport.http.servlet.WSServletContextListener</listener-class>
+    </listener>
+
+    <servlet>
+        <servlet-name>WSEUREKABANK</servlet-name>
+        <servlet-class>com.sun.xml.ws.transport.http.servlet.WSServlet</servlet-class>
+        <init-param>
+            <param-name>com.sun.xml.ws.service.endpoint.address</param-name>
+            <param-value>/WSEUREKABANK</param-value>
+        </init-param>
+        <init-param>
+            <param-name>impl-class</param-name>
+            <param-value>ec.edu.monster.controladores.ws.WSEUREKABANKImpl</param-value>
+        </init-param>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>WSEUREKABANK</servlet-name>
+        <url-pattern>/WSEUREKABANK</url-pattern>
+    </servlet-mapping>
+
+    <!-- CORS: solo lo necesita el cliente web que corre en el navegador.
+         Formatos: origen exacto, http://host:* (cualquier puerto) o * (todos).
+         El valor se puede sobrescribir con la variable de entorno
+         EUREKABANK_ORIGENES_CORS o con la propiedad eurekabank.cors.origenes. -->
+    <filter>
+        <filter-name>FiltroCors</filter-name>
+        <filter-class>ec.edu.monster.seguridad.FiltroCors</filter-class>
+        <init-param>
+            <param-name>cors.origenes.permitidos</param-name>
+            <param-value>*</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>FiltroCors</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+    </welcome-file-list>
+</web-app>
