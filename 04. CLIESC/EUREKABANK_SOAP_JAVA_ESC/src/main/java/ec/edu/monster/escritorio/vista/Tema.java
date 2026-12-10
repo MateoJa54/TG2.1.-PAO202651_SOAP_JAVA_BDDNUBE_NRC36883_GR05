@@ -4,67 +4,68 @@ import java.awt.Color;
 import java.awt.Font;
 
 /**
- * Paleta, tipografía y medidas de la interfaz del cliente de escritorio.
- *
- * <p>Los colores son los mismos que usa la web del banco
- * ({@code 04. CLIWEB/src/main/webapp/css/app.css}): un solo acento, un fondo
- * claro, un texto oscuro y un color de error. Contraste WCAG AA en textos
- * sobre fondo y sobre acento.
+ * Paleta y tipografia de EurekaBank (cliente escritorio).
+ * Estilo CLIMOV/BanQuito: navy/teal/canvas/card (alineado con CLIWEB).
  */
 public final class Tema {
 
-    /** Fondo de la aplicación: {@code #F3F7FB}. */
-    public static final Color FONDO = new Color(0xF3, 0xF7, 0xFB);
+    /** Fondo tipo canvas (CLIMOV surface_canvas). */
+    public static final Color FONDO = new Color(0xF6, 0xF8, 0xFB);
 
-    /** Color principal del texto: {@code #1F3142}. */
-    public static final Color TEXTO = new Color(0x1F, 0x31, 0x42);
+    /** Color principal del texto. */
+    public static final Color TEXTO = new Color(0x22, 0x30, 0x3F);
 
-    /** Color de acento para botones y enlaces: {@code #2563EB}. */
-    public static final Color ACENTO = new Color(0x25, 0x63, 0xEB);
+    /** Acento primario teal. */
+    public static final Color ACENTO = new Color(0x00, 0x7D, 0x70);
 
-    /** Color de la cabecera y de los títulos: {@code #133049}. */
-    public static final Color NAVY = new Color(0x13, 0x30, 0x49);
+    /** Navy (titulos, encabezados). */
+    public static final Color NAVY = new Color(0x11, 0x30, 0x4E);
 
-    /** Color de los mensajes de error: {@code #B8313A}. */
-    public static final Color ERROR = new Color(0xB8, 0x31, 0x3A);
+    /** Navy oscuro (detalles). */
+    public static final Color NAVY_OSCURO = new Color(0x0C, 0x25, 0x3F);
 
-    /** Color de las tarjetas y de los campos de texto. */
-    public static final Color SUPERFICIE = Color.WHITE;
+    /** Mensajes de error. */
+    public static final Color ERROR = new Color(0xAE, 0x36, 0x36);
 
-    /** Color de los bordes de los campos y de las tarjetas. */
-    public static final Color BORDE = new Color(0xD5, 0xDF, 0xEA);
+    /** Superficies (paneles/campos). */
+    public static final Color SUPERFICIE = new Color(0xFF, 0xFF, 0xFF);
 
-    /** Color de los textos secundarios: etiquetas y ayudas. */
-    public static final Color TEXTO_SUAVE = new Color(0x5B, 0x6B, 0x7B);
+    /** Bordes suaves. */
+    public static final Color BORDE = new Color(0xDE, 0xE5, 0xEC);
 
-    /** Radio de las esquinas, en píxeles: el mismo de la web. */
+    /** Textos secundarios. */
+    public static final Color TEXTO_SUAVE = new Color(0x67, 0x75, 0x84);
+
+    /** Acento secundario (suave). */
+    public static final Color ACENTO_2 = new Color(0xE5, 0xF3, 0xF0);
+
+    /** Radio referencial. */
     public static final int RADIO = 12;
 
-    /** Familia tipográfica de la interfaz. */
-    public static final String FUENTE = "SansSerif";
+    /** Tipografia principal. */
+    public static final String FUENTE = "Segoe UI";
 
-    /** Tamaño de los títulos de la aplicación. */
-    public static final int TAMANO_TITULO = 22;
+    /** Tipografia de titulos (sans). */
+    public static final String FUENTE_TITULO = "Segoe UI";
 
-    /** Tamaño del texto normal. */
+    /** Tamano de titulos. */
+    public static final int TAMANO_TITULO = 24;
+
+    /** Tamano de texto normal. */
     public static final int TAMANO_TEXTO = 14;
 
     private Tema() {
     }
 
-    /**
-     * @param tamano tamaño de la fuente
-     * @return una fuente de la familia de la interfaz
-     */
     public static Font fuente(int tamano) {
         return new Font(FUENTE, Font.PLAIN, tamano);
     }
 
-    /**
-     * @param tamano tamaño de la fuente
-     * @return una fuente de la familia de la interfaz, en negrita
-     */
     public static Font fuenteNegrita(int tamano) {
         return new Font(FUENTE, Font.BOLD, tamano);
+    }
+
+    public static Font fuenteTitulo(int tamano) {
+        return new Font(FUENTE_TITULO, Font.BOLD, tamano);
     }
 }

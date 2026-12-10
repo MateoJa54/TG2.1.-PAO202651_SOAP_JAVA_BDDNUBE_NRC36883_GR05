@@ -56,13 +56,13 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Movimientos", new PanelMovimientos(movimientos));
         pestanas.addTab("Operación", new PanelOperacion(movimientos));
         pestanas.addTab("Costos", new PanelCostos(costos));
-        pestanas.setBackground(Color.WHITE);
+        pestanas.setBackground(Tema.SUPERFICIE);
         pestanas.setForeground(Tema.NAVY);
         pestanas.setFont(Tema.fuenteNegrita(Tema.TAMANO_TEXTO));
 
         JPanel contenido = new JPanel(new BorderLayout());
-        contenido.setBackground(Color.WHITE);
-        contenido.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        contenido.setBackground(Tema.FONDO);
+        contenido.setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
         contenido.add(pestanas, BorderLayout.CENTER);
         contenido.add(barraInferior(autenticacion, alCerrarSesion), BorderLayout.SOUTH);
         setContentPane(contenido);
@@ -96,7 +96,7 @@ public class VentanaPrincipal extends JFrame {
             }.execute();
         });
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 6));
-        barra.setBackground(Color.WHITE);
+        barra.setBackground(Tema.FONDO);
         barra.add(cerrar);
         return barra;
     }

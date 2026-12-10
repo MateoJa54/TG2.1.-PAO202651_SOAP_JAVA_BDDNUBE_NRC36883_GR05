@@ -1,83 +1,28 @@
-/* Banca: panel, cuentas, movimientos y conversión. Solo usa los tokens de estilos.css. */
+/* Banca - Atlas Ledger */
+.totales { display: flex; flex-wrap: wrap; gap: 3rem; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--linea); }
+.totales-titulo { flex-basis: 100%; margin-bottom: .5rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-3); }
+.total { display: grid; gap: .35rem; }
+.total-moneda { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); }
+.total-valor { font-family: var(--fuente-titulo); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 400; letter-spacing: -0.04em; line-height: 1; color: var(--tinta); }
 
-/* ---------- Totales por moneda (cifras grandes, sin tarjetas) ---------- */
-.totales { display: flex; flex-wrap: wrap; gap: 0; margin-bottom: 1.5rem; }
-.totales-titulo { flex-basis: 100%; margin-bottom: .35rem; font-size: .875rem; font-weight: 600; color: var(--tinta-3); letter-spacing: 0; }
-.total { display: grid; gap: .1rem; padding: .25rem 2rem .25rem 0; margin-right: 2rem; border-right: 1px solid var(--linea); }
-.total:last-child { border-right: 0; margin-right: 0; }
-.total-moneda { font-size: .875rem; font-weight: 600; color: var(--tinta-3); }
-.total-valor { font-size: clamp(1.875rem, 4vw, 2.5rem); font-weight: 650; letter-spacing: -.02em; line-height: 1.1; }
-
-/* ---------- Filas de lista (cuentas y atajos) ---------- */
 .filas { list-style: none; margin: 0; padding: 0; }
 .filas > li + li { border-top: 1px solid var(--linea); }
-.fila {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 1rem;
-    padding: 1rem 1.25rem; color: inherit; text-decoration: none;
-    transition: background-color 160ms var(--ease-out);
-}
-.fila:active { background: var(--superficie-2); }
-@media (hover: hover) and (pointer: fine) { .fila:hover { background: color-mix(in srgb, var(--superficie-2) 70%, transparent); } }
-.fila-simple { grid-template-columns: auto minmax(0, 1fr) auto; }
-.fila-icono { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--r-s);
-              background: var(--acento-suave); color: var(--acento); }
-.fila-texto { display: grid; min-width: 0; line-height: 1.35; }
-.fila-texto strong { font-weight: 600; }
-.fila-texto span { font-size: .875rem; color: var(--tinta-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fila-simple .fila-texto span { white-space: normal; overflow: visible; }
-.fila-valor { display: grid; justify-items: end; gap: .25rem; text-align: right; }
-.fila-valor strong { font-size: 1.0625rem; font-weight: 620; white-space: nowrap; }
-.fila-valor small { font-size: .8125rem; font-weight: 560; color: var(--tinta-3); }
-.fila-flecha { color: var(--tinta-3); transition: transform 200ms var(--ease-out), color 200ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .fila:hover .fila-flecha { transform: translateX(3px); color: var(--tinta); } }
+.fila { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center; gap: 1.5rem; padding: 1.5rem 0; color: inherit; text-decoration: none; transition: all 160ms var(--ease-out); }
+.fila:hover { padding-left: 1rem; padding-right: 1rem; margin-left: -1rem; margin-right: -1rem; background: var(--superficie-2); }
+.fila-icono { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--linea); color: var(--tinta); }
+.fila-texto { display: grid; gap: .25rem; }
+.fila-texto strong { font-weight: 600; font-size: 1.1rem; }
+.fila-texto span { font-size: .85rem; color: var(--tinta-3); }
+.fila-valor { text-align: right; }
+.fila-valor strong { font-family: var(--fuente-titulo); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; }
+.fila-valor small { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); margin-top: .25rem; }
+.fila-flecha { color: var(--tinta-3); }
 
-/* ---------- Detalle de cuenta ---------- */
-.cuenta-resumen { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1rem 2rem; margin-bottom: 1.25rem; }
-.cuenta-resumen .num-cuenta { font-size: .9375rem; color: var(--tinta-2); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.cuenta-resumen .saldo { display: block; margin-top: .35rem; font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; }
-.cuenta-resumen .saldo small { font-size: 1rem; font-weight: 560; color: var(--tinta-3); letter-spacing: 0; }
-.cuenta-resumen .rotulo { font-size: .875rem; color: var(--tinta-3); }
-
-.operacion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 1rem; }
-.operacion > label { min-width: 0; }
-.operacion select, .operacion input { width: 100%; min-width: 0; }
-.operacion > .boton { grid-column: 1 / -1; justify-self: start; min-width: 12rem; }
-.operacion .valor { position: relative; }
-.operacion .valor input { font-size: 1.125rem; font-weight: 560; font-variant-numeric: tabular-nums; }
-
-/* Entradas con signo y color, salidas neutras: el color solo aparece cuando informa */
-.mov-tipo { display: inline-flex; flex-direction: column; gap: .1rem; }
-.mov-tipo small { color: var(--tinta-3); font-size: .8125rem; }
+.cuenta-resumen { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--tinta); }
+.cuenta-resumen .saldo { font-family: var(--fuente-titulo); font-size: clamp(3rem, 6vw, 5rem); font-weight: 400; letter-spacing: -0.04em; line-height: 1; }
+.cuenta-resumen .saldo small { font-family: var(--fuente); font-size: 1rem; color: var(--tinta-3); letter-spacing: 0; }
+.operacion { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+.operacion > .boton { grid-column: 1 / -1; justify-self: start; }
 .mov-valor.entrada { color: var(--ok); }
 .mov-valor.salida { color: var(--tinta); }
-.mov-fecha { color: var(--tinta-2); white-space: nowrap; }
-
-/* ---------- Conversión ---------- */
-.conversion { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-.conversion-resultado { display: grid; gap: 1.25rem; animation: entra .3s var(--ease-out) both; }
-.equivalencia { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem; }
-.equivalencia > div { display: grid; gap: .2rem; }
-.equivalencia .rotulo { font-size: .875rem; color: var(--tinta-3); }
-.equivalencia .cifra { font-size: clamp(1.5rem, 3.4vw, 2.125rem); font-weight: 650; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: break-word; overflow-wrap: anywhere; }
-.equivalencia .cifra small { font-size: .9375rem; font-weight: 560; color: var(--tinta-3); letter-spacing: 0; }
-.equivalencia .destino .cifra { color: var(--acento); }
-.equivalencia .ico { width: 1.5rem; height: 1.5rem; color: var(--tinta-3); }
-
-@media (max-width: 1150px) {
-    .equivalencia { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-    .equivalencia > .ico { transform: rotate(90deg); }
-}
-@media (max-width: 960px) {
-    .conversion { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 640px) {
-    .totales { gap: 1rem 0; }
-    .total { padding-right: 1.25rem; margin-right: 1.25rem; }
-    .fila { grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; padding: .9rem 1rem; }
-    .fila-texto .num { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
-    .fila .fila-flecha { display: none; }
-    .cuenta-resumen { grid-template-columns: minmax(0, 1fr); }
-    .operacion { grid-template-columns: minmax(0, 1fr); }
-    .equivalencia { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-    .equivalencia > .ico { transform: rotate(90deg); }
-}
+@media (max-width: 640px) { .fila { grid-template-columns: auto 1fr; gap: 1rem; } .fila-valor { grid-column: 2; text-align: left; } .fila-flecha { display: none; } .operacion { grid-template-columns: 1fr; } }

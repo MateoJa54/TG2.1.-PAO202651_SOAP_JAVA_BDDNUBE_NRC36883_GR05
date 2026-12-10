@@ -1,61 +1,15 @@
-/* =========================================================================
-   EurekaBank (web de clientes): piezas propias de las pantallas de la caja.
-   Usa solo los tokens de estilos.css (mismo sistema que el taller MASHUP).
-   ========================================================================= */
-
+/* Aplicacion - Atlas Ledger */
 [hidden] { display: none !important; }
-::selection { background: var(--acento-suave); color: var(--tinta); }
-:focus-visible { outline: 3px solid var(--acento-linea); outline-offset: 2px; }
-.monto, .numero, td.monto, dd.monto { font-variant-numeric: tabular-nums; }
-
-/* Datos en pares etiqueta / valor */
-.datos { display: grid; gap: 0; margin: 0; }
-.datos > div {
-    display: grid;
-    grid-template-columns: minmax(10rem, 1fr) minmax(8rem, 1fr);
-    gap: 1rem;
-    padding: 0.75rem 0;
-    border-top: 1px solid var(--linea);
-}
-.datos > div:first-child { border-top: 0; }
-.datos dt { color: var(--tinta-2); }
-.datos dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-@media (max-width: 36rem) { .datos > div { grid-template-columns: 1fr; gap: 0.2rem; } }
-
-/* Formularios: dos campos lado a lado en escritorio, apilados en celular */
-.fila-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-@media (max-width: 36rem) { .fila-dos { grid-template-columns: 1fr; } }
-
-.opcional { color: var(--tinta-3); font-weight: 400; }
-.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-
-/* Barra de acción por encima del mapa */
-.barra-accion { display: flex; justify-content: flex-end; margin: 0 0 1rem; }
-
-/* Pago con QR: lector, formulario y comercio verificado */
-.qr-disposicion { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
-.qr-resultado { margin-bottom: 1rem; }
-.comercio-verificado { display: grid; gap: .15rem; padding: .9rem 1rem; border: 1px solid var(--acento-linea); border-radius: var(--r-m); background: var(--acento-suave); }
-.comercio-nombre { font-size: 1.25rem; font-weight: 600; color: var(--tinta); }
-.lector-qr .visor video { object-fit: cover; width: 100%; height: 100%; }
-.subir { cursor: pointer; text-align: center; justify-content: center; }
-.subir:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
-.qr-hojas { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
-.qr-hoja { display: grid; justify-items: center; gap: .6rem; text-align: center; }
-.qr-hoja canvas { width: min(100%, 18rem); height: auto; background: #fff; image-rendering: pixelated; }
-@media (max-width: 52rem) { .qr-disposicion { grid-template-columns: 1fr; } }
-
-/* Saldo resultante de una operación */
-.resumen-saldo {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-    margin: 1rem 0 0; padding: 0.9rem 1.1rem;
-    background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-m);
-    color: var(--tinta-2);
-}
-.resumen-saldo strong { color: var(--tinta); font-size: 1.125rem; }
-
-/* Ilustración de la pantalla de ingreso */
-.ilustracion { display: block; width: min(16rem, 70%); height: auto; margin: 1.5rem 0 0; }
-
-/* Desplazamiento de tablas con la misma barra que el resto de la caja */
+.datos { display: grid; margin: 0; }
+.datos > div { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(8rem, 1fr); gap: 1.5rem; padding: 1rem 0; border-top: 1px solid var(--linea); }
+.datos > div:first-child { border-top: none; }
+.datos dt { color: var(--tinta-3); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.datos dd { margin: 0; font-weight: 600; color: var(--tinta); }
+.fila-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+@media (max-width: 36rem) { .fila-dos, .datos > div { grid-template-columns: 1fr; gap: .5rem; } }
+.opcional { color: var(--tinta-3); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.acciones { display: flex; flex-wrap: wrap; gap: 1rem; }
+.resumen-saldo { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--tinta); color: var(--tinta-2); }
+.resumen-saldo strong { font-family: var(--fuente-titulo); font-size: 2rem; font-weight: 400; color: var(--tinta); }
 .tabla-scroll { scrollbar-color: var(--linea-fuerte) transparent; }
+.leaflet-container { border: 1px solid var(--linea); }

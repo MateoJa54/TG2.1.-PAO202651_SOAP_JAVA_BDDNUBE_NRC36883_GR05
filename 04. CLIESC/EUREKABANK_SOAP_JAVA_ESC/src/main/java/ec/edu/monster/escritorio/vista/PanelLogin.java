@@ -65,7 +65,7 @@ public class PanelLogin extends JPanel {
         }
         this.controlador = controlador;
         setBackground(Tema.FONDO);
-        setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        setBorder(BorderFactory.createEmptyBorder(48, 56, 48, 56));
         armar();
     }
 
@@ -88,7 +88,7 @@ public class PanelLogin extends JPanel {
         restricciones.gridy = 0;
         restricciones.gridwidth = 2;
         restricciones.anchor = GridBagConstraints.CENTER;
-        restricciones.insets = new Insets(0, 0, 12, 0);
+        restricciones.insets = new Insets(0, 0, 32, 0);
         add(panelMarca(), restricciones);
 
         restricciones.gridy = 1;
@@ -96,7 +96,7 @@ public class PanelLogin extends JPanel {
         restricciones.anchor = GridBagConstraints.WEST;
         restricciones.fill = GridBagConstraints.NONE;
         restricciones.weightx = 0;
-        restricciones.insets = new Insets(0, 0, 6, 0);
+        restricciones.insets = new Insets(0, 0, 8, 12);
         add(etiqueta("Usuario"), restricciones);
 
         restricciones.gridx = 1;
@@ -108,13 +108,13 @@ public class PanelLogin extends JPanel {
         restricciones.gridy = 2;
         restricciones.fill = GridBagConstraints.NONE;
         restricciones.weightx = 0;
-        restricciones.insets = new Insets(0, 0, 6, 0);
+        restricciones.insets = new Insets(0, 0, 8, 12);
         add(etiqueta("Clave"), restricciones);
 
         restricciones.gridx = 1;
         restricciones.fill = GridBagConstraints.HORIZONTAL;
         restricciones.weightx = 1;
-        restricciones.insets = new Insets(0, 0, 12, 0);
+        restricciones.insets = new Insets(0, 0, 24, 0);
         add(campoClave, restricciones);
 
         restricciones.gridx = 0;
@@ -122,13 +122,20 @@ public class PanelLogin extends JPanel {
         restricciones.gridwidth = 2;
         restricciones.fill = GridBagConstraints.NONE;
         restricciones.weightx = 0;
-        restricciones.insets = new Insets(0, 0, 8, 0);
+        restricciones.insets = new Insets(0, 0, 16, 0);
+        botonIngresar.setBackground(Tema.ACENTO);
+        botonIngresar.setForeground(new Color(255, 253, 249));
+        botonIngresar.setFocusPainted(false);
+        botonIngresar.setFont(Tema.fuenteNegrita(Tema.TAMANO_TEXTO));
+        campoUsuario.setBackground(Tema.SUPERFICIE);
+        campoClave.setBackground(Tema.SUPERFICIE);
         add(botonIngresar, restricciones);
 
         restricciones.gridy = 4;
         restricciones.fill = GridBagConstraints.HORIZONTAL;
         restricciones.insets = new Insets(0, 0, 0, 0);
         etiquetaEstado.setForeground(Tema.ERROR);
+        etiquetaEstado.setFont(Tema.fuente(Tema.TAMANO_TEXTO));
         add(etiquetaEstado, restricciones);
 
         botonIngresar.addActionListener(evento -> autenticar());
@@ -147,8 +154,8 @@ public class PanelLogin extends JPanel {
         imagen.setIcon(imagenMarca());
         panel.add(imagen, BorderLayout.CENTER);
 
-        JLabel titulo = new JLabel("EUREKABANK", SwingConstants.CENTER);
-        titulo.setFont(Tema.fuenteNegrita(Tema.TAMANO_TITULO));
+        JLabel titulo = new JLabel("BanQuito", SwingConstants.CENTER);
+        titulo.setFont(Tema.fuenteTitulo(Tema.TAMANO_TITULO));
         titulo.setForeground(Tema.NAVY);
         panel.add(titulo, BorderLayout.SOUTH);
         return panel;
