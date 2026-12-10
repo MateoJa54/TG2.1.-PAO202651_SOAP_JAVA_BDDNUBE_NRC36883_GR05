@@ -2,6 +2,7 @@ package ec.edu.monster;
 
 import android.app.Activity;
 import android.content.res.ColorStateList;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -47,16 +48,19 @@ public class MainActivity extends Activity {
 
     private static final String[] SERVICE_TITLES = {
             "Cuentas de cliente", "Consultar cuenta", "Movimientos", "Realizar depósito",
-            "Realizar retiro", "Transferir", "Costos de mantenimiento"
+            "Realizar retiro", "Transferir", "Costos de mantenimiento", "Pagar con QR",
+            "Conversión de saldo", "Localizador de agencias"
     };
     private static final String[] SERVICE_SUBTITLES = {
             "Consultar por cédula", "Saldo y datos", "Historial de cuenta", "Agregar fondos",
-            "Retirar fondos", "Entre cuentas", "Consultar cargos"
+            "Retirar fondos", "Entre cuentas", "Consultar cargos", "Escanea y confirma pagos",
+            "Saldo en otra moneda", "GPS y rutas"
     };
     private static final int[] SERVICE_ICONS = {
             R.drawable.ic_people, R.drawable.ic_wallet, R.drawable.ic_receipt,
             R.drawable.ic_add_circle, R.drawable.ic_remove_circle, R.drawable.ic_transfer,
-            R.drawable.ic_price_check
+            R.drawable.ic_price_check, R.drawable.ic_qr_code, R.drawable.ic_currency,
+            R.drawable.ic_location
     };
 
     @Override public void onCreate(Bundle state) {
@@ -248,14 +252,14 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout.LayoutParams serviceWeight() {
-        return new LinearLayout.LayoutParams(0, dp(124), 1);
+        return new LinearLayout.LayoutParams(0, dp(106), 1);
     }
 
     private View serviceOption(int index) {
         LinearLayout option = column();
         option.setGravity(Gravity.CENTER_VERTICAL);
-        option.setPadding(dp(13), dp(13), dp(12), dp(13));
-        option.setMinimumHeight(dp(116));
+        option.setPadding(dp(10), dp(9), dp(10), dp(9));
+        option.setMinimumHeight(dp(100));
         option.setBackground(serviceBackground(index == selectedService));
         option.setClickable(true);
         option.setFocusable(true);
@@ -266,7 +270,7 @@ public class MainActivity extends Activity {
         LinearLayout iconBox = new LinearLayout(this);
         iconBox.setGravity(Gravity.CENTER);
         iconBox.setBackground(rounded(index == selectedService ? Color.rgb(216, 239, 234) : Color.rgb(232, 243, 245), 11));
-        iconBox.addView(icon(SERVICE_ICONS[index], TEAL, 21), new LinearLayout.LayoutParams(dp(38), dp(38)));
+        iconBox.addView(icon(SERVICE_ICONS[index], TEAL, 18), new LinearLayout.LayoutParams(dp(32), dp(32)));
         iconLine.addView(iconBox);
         if (index == selectedService) {
             ImageView check = icon(R.drawable.ic_check, TEAL, 18);
@@ -276,7 +280,7 @@ public class MainActivity extends Activity {
         }
         option.addView(iconLine);
 
-        TextView title = text(SERVICE_TITLES[index], 14, NAVY, true);
+        TextView title = text(SERVICE_TITLES[index], 13, NAVY, true);
         title.setMaxLines(2);
         title.setPadding(0, dp(10), 0, dp(3));
         option.addView(title);
@@ -295,6 +299,14 @@ public class MainActivity extends Activity {
     }
 
     private void selectService(int index) {
+        if (index >= 7) {
+            Intent intent = new Intent(this, MashupActivity.class);
+            intent.putExtra(MashupActivity.EXTRA_ENDPOINT, endpoint.getText().toString().trim());
+            intent.putExtra(MashupActivity.EXTRA_TOKEN, controller.tokenActual());
+            intent.putExtra(MashupActivity.EXTRA_FEATURE, index - 7);
+            startActivity(intent);
+            return;
+        }
         selectedService = index;
         buildServiceGrid();
         buildFields(index);

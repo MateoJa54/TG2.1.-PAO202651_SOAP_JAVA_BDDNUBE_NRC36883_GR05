@@ -103,3 +103,15 @@ el XSD, listas anidadas, rechazo de DTD y el hash SHA-256. Se instaló y abrió 
 Payara devolvió `ERR-001` porque no pudo conectar con MySQL, por lo que hace falta iniciar
 la base de datos para completar las pruebas bancarias de extremo a extremo. En esta máquina
 MySQL de pruebas responde en 3306 y Payara está configurado para ese puerto.
+
+## Mashup móvil QR, conversión y agencias
+
+La aplicación conserva sus operaciones bancarias y agrega tres pantallas:
+
+- **Pago QR**: Google Code Scanner o ingreso manual del contenido. Verifica el comercio con `consultarComercioQr`; el pago se envía solo después de confirmar en pantalla y usa una clave de idempotencia.
+- **Conversión de saldo**: consulta la cuenta con SOAP y obtiene la tasa y fecha de Frankfurter. Es informativa y no cambia el saldo. Según los datos de la BDD, las monedas `01` y `02` se mapean a PEN y USD.
+- **Agencias y rutas**: obtiene las agencias activas con `listarAgencias`, muestra sus coordenadas en Leaflet/OpenStreetMap, solicita ubicación al tocar el botón y consulta rutas alternativas a OSRM. Si se deniega el permiso, se puede tocar el mapa para indicar el origen.
+
+Desde el emulador, conserva el endpoint SOAP `10.0.2.2` de la pantalla de acceso. El lector QR puede descargar su módulo de Google Play Services en el primer uso. Frankfurter, los mosaicos del mapa y OSRM necesitan internet.
+
+Para probar, inicia sesión y abre **QR, conversión y agencias**. El pago requiere un QR activo de comercio; las tres integraciones requieren Payara/MySQL para SOAP.

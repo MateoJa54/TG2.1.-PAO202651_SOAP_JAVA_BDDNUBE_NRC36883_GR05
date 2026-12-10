@@ -23,4 +23,5 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
+    implementation(libs.play.services.code.scanner)
 }

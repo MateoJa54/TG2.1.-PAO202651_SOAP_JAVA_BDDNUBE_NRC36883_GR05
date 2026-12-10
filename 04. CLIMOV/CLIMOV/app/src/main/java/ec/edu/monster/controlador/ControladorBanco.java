@@ -19,6 +19,13 @@ public final class ControladorBanco {
 
     public ControladorBanco(String endpoint) { this(new ClienteSoap(endpoint)); }
 
+    /** Reutiliza una sesión autenticada en otra pantalla de la aplicación. */
+    public ControladorBanco(String endpoint, String token) {
+        this(new ClienteSoap(endpoint));
+        if (token == null || token.isBlank()) throw new IllegalArgumentException("La sesión no es válida.");
+        this.token = token;
+    }
+
     /** Constructor de prueba para inyectar un transporte SOAP falso, sin red. */
     public ControladorBanco(IServicioSoap cliente) { this.cliente = cliente; }
 
@@ -78,6 +85,57 @@ public final class ControladorBanco {
     }
 
     public boolean haySesion() { return token != null && !token.isEmpty(); }
+    public String tokenActual() { return token; }
+
+    /** Lista las cuentas disponibles para selección en los módulos móviles. */
+    public RespuestaSoap listarCuentas() throws Exception {
+        exigirSesion();
+        LinkedHashMap<String, String> args = new LinkedHashMap<>();
+        args.put("token", token);
+        return revisarCaducidad(cliente.llamar("listarCuentas", args));
+    }
+
+    /** Consulta las agencias activas usando la operación del contrato SOAP v2.0. */
+    public RespuestaSoap listarAgencias() throws Exception {
+        exigirSesion();
+        LinkedHashMap<String, String> args = new LinkedHashMap<>();
+        args.put("token", token);
+        return revisarCaducidad(cliente.llamar("listarAgencias", args));
+    }
+
+    /** Verifica que un contenido QR corresponde a un comercio activo. */
+    public RespuestaSoap consultarComercioQr(String contenidoQr) throws Exception {
+        exigirSesion();
+        LinkedHashMap<String, String> args = new LinkedHashMap<>();
+        args.put("contenidoQr", requerido(contenidoQr));
+        args.put("token", token);
+        return revisarCaducidad(cliente.llamar("consultarComercioQr", args));
+    }
+
+    /** Envía el pago QR solo después de la confirmación explícita en pantalla. */
+    public RespuestaSoap pagarConQr(String contenidoQr, String cuentaOrigen, String monto,
+            String claveIdempotencia) throws Exception {
+        exigirSesion();
+        LinkedHashMap<String, String> args = new LinkedHashMap<>();
+        args.put("contenidoQr", requerido(contenidoQr));
+        args.put("cuentaOrigen", requerido(cuentaOrigen));
+        args.put("monto", amount(requerido(monto)));
+        args.put("claveIdempotencia", requerido(claveIdempotencia));
+        args.put("token", token);
+        RespuestaSoap response = cliente.llamar("pagarConQr", args);
+        revisarCaducidad(response);
+        return response;
+    }
+
+    private RespuestaSoap revisarCaducidad(RespuestaSoap response) {
+        if ("AUTH-003".equals(response.getCodigo()) || "AUTH-004".equals(response.getCodigo())) token = null;
+        return response;
+    }
+
+    private static String requerido(String value) {
+        if (value == null || value.trim().isEmpty()) throw new IllegalArgumentException("Completa todos los campos requeridos.");
+        return value.trim();
+    }
     private void exigirSesion() { if (!haySesion()) throw new IllegalStateException("Inicia sesión para continuar."); }
     private static String value(String[] values, int index) {
         if (index >= values.length || values[index] == null || values[index].trim().isEmpty())
